@@ -9,6 +9,15 @@ mybatisplus-plus对mybatisplus的一些功能补充
 
 ---
 
+**MyBatis-Plus 兼容范围（mpp 1.9.0）**
+
+- 支持的 MyBatis-Plus 范围：**3.5.17 ～ 3.5.19**（已实测 3.5.19）<br>
+- 不兼容 MyBatis-Plus **3.5.16 及以下**版本（1.8.x 的 IService/ServiceImpl 使用 `com.baomidou.mybatisplus.spring` 包）<br>
+- Spring Boot 2：搭配 `com.baomidou:mybatis-plus-boot-starter:3.5.19`（JDK 8+）<br>
+- Spring Boot 3：搭配 `com.baomidou:mybatis-plus-spring-boot3-starter:3.5.19`（JDK 17+）<br>
+- Spring Boot 4：搭配 `com.baomidou:mybatis-plus-spring-boot4-starter:3.5.19`（JDK 17+）<br>
+- mpp 1.9.0 不依赖 `javax.annotation`/`jakarta.annotation`，同一个 jar 可用于 Spring Boot 2/3/4<br>
+
 **根据多个字段联合主键增删改查**
 原生mybatisplus只支持一个主键，mpp支持多个字段联合主键（复合主键）增删改查，mapper需要继承MppBaseMapper<br>
 实体类中联合主键的字段需要用@MppMultiId注解修饰<br>
@@ -56,7 +65,7 @@ mpp的lambda方式(1.7.0中使用@com.MPP@col)<br>
     <dependency>
         <groupId>com.github.jeffreyning</groupId>
         <artifactId>mybatisplus-plus</artifactId>
-        <version>1.8.0</version>
+        <version>1.9.0</version>
     </dependency>
 ````
 
@@ -418,6 +427,7 @@ mybatisplus本身有分页常见，如果一定要使用pagehelper插件的话�
 
 **版本说明**
 
+mybatisplus-plus1.9.0兼容mybatisplus3.5.17~3.5.19，支持Spring Boot 2/3/4（不依赖javax/jakarta注解）<br/>
 mybatisplus-plus1.8.0适配mybatisplus3.5.17/3.5.18(IService/ServiceImpl迁移到com.baomidou.mybatisplus.spring包)<br/>
 mybatisplus-plus1.8.0加强主键null值检查，多主键检索/更新/删除/saveOrUpdate(含批量)主键为null或空串时直接抛异常<br/>
 mybatisplus-plus1.7.5兼容mybatisplus3.5.5+<br/>
@@ -439,6 +449,7 @@ mybatisplus-plus1.7.3与mybatisplus3.5.1+兼容（已经测试到mybatisplus3.5.
 mybatisplus-plus1.7.5与mybatisplus3.5.5+兼容（已经测试到mybatisplus3.5.7 20240716）<br/>
 mybatisplus-plus1.8.0与mybatisplus3.5.17/3.5.18兼容，不兼容3.5.16及以下版本<br/>
 mybatisplus-plus1.8.0对应mybatisplus3.5.17+<br/>
+mybatisplus-plus1.9.0与mybatisplus3.5.17/3.5.18/3.5.19兼容（不兼容3.5.16及以下版本），支持Spring Boot 2/3/4<br/>
 
 **demo下载**
 欢迎添加mpp技术交流qq群 **1028241274** 从群文件中下载各版本demo

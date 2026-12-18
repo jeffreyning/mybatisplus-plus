@@ -71,7 +71,7 @@ public class UpdateByMultiIdMethod extends AbstractMethod {
             return null;
         }
         String methodName="updateByMultiId";
-        boolean logicDelete = tableInfo.isLogicDelete();
+        boolean logicDelete = tableInfo.isWithLogicDelete();
         String sqlTemp="<script>\nUPDATE %s %s WHERE "+cWhere+" %s\n</script>";
         String additional = this.optlockVersion(tableInfo) + tableInfo.getLogicDeleteSql(true, true);
         String sql = String.format(sqlTemp, tableInfo.getTableName(), this.sqlSet(logicDelete, false, tableInfo, false, "et", "et."), additional);

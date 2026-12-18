@@ -70,7 +70,7 @@ public class DeleteByMultiIdMethod extends AbstractMethod {
         }
         String methodName="deleteByMultiId";
         SqlSource sqlSource;
-        if (tableInfo.isLogicDelete()) {
+        if (tableInfo.isWithLogicDelete()) {
             String sqlTemp="<script>\nUPDATE %s %s WHERE "+cWhere+" %s\n</script>";
             String sql = String.format(sqlTemp, tableInfo.getTableName(), this.sqlLogicSet(tableInfo), tableInfo.getLogicDeleteSql(true, true));
             sqlSource = this.languageDriver.createSqlSource(this.configuration, sql, Object.class);

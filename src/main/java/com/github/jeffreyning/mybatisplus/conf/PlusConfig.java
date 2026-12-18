@@ -11,13 +11,13 @@ import com.github.jeffreyning.mybatisplus.util.PlusACUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
 
-import javax.annotation.PostConstruct;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
@@ -29,7 +29,7 @@ import java.util.Set;
 //modify 1.5.1
 @Import({PlusACUtils.class, MppSqlInjector.class})
 @Configuration
-public class PlusConfig {
+public class PlusConfig implements InitializingBean {
     private static final Logger logger = LoggerFactory.getLogger(PlusConfig.class);
     //@Autowired
     //private  PlusACUtils plusACUtils;
@@ -41,7 +41,11 @@ public class PlusConfig {
         return new MppSqlInjector();
     }*/
 
-    @PostConstruct
+    @Override
+    public void afterPropertiesSet() throws Exception {
+        initRM();
+    }
+
     public void initRM() throws Exception {
         //for jdk11 cancel ognl 202203 mpp1.7.0
         /*
