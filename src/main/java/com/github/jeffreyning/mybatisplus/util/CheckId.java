@@ -82,7 +82,7 @@ public class CheckId {
         }
         Map<String, String> idMap=getMultiIdMap(modelClass, tableInfo);
         for(String attrName: idMap.keySet()){
-            if(StringUtils.checkValNull(getIdValue(modelClass, attrName, entity))){
+            if(getIdValue(modelClass, attrName, entity) == null){
                 return true;
             }
         }
@@ -95,7 +95,7 @@ public class CheckId {
         }
         Map<String, String> idMap=getMultiIdMap(modelClass, tableInfo);
         for(String attrName: idMap.keySet()){
-            if(StringUtils.checkValNull(getIdValue(modelClass, attrName, entity))){
+            if(getIdValue(modelClass, attrName, entity) == null){
                 throw new IllegalArgumentException("multi id field "+attrName+" of "+modelClass.getName()+" must not be null");
             }
         }
