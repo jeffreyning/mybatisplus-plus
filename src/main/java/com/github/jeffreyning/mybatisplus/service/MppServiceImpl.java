@@ -35,7 +35,9 @@ public class MppServiceImpl<M extends MppBaseMapper<T>, T> extends ServiceImpl<M
 
             Map<String, String> idMap=checkIdCol(cls, tableInfo);
             Assert.notEmpty(idMap, "entity {} not contain MppMultiId anno", new Object[]{cls.getName()});
-            CheckId.checkIdNotNull(cls, tableInfo, entity);
+            if (CheckId.hasMissingId(cls, tableInfo, entity)) {
+                return this.save(entity);
+            }
 
             Object obj=this.selectByMultiId(entity);
             return Objects.isNull(obj) ? this.save(entity) : this.updateByMultiId(entity);
@@ -53,11 +55,16 @@ public class MppServiceImpl<M extends MppBaseMapper<T>, T> extends ServiceImpl<M
         Assert.notEmpty(idMap, "entity {} not contain MppMultiId anno", new Object[]{this.getEntityClass().getName()});
         if(entityList!=null){
             for(T entity: entityList){
-                CheckId.checkIdNotNull(this.getEntityClass(), tableInfo, entity);
+                if (entity == null) {
+                    CheckId.checkIdNotNull(this.getEntityClass(), tableInfo, entity);
+                }
             }
         }
 
         return this.executeBatch(entityList, batchSize, (sqlSession, entity) -> {
+            if (CheckId.hasMissingId(this.getEntityClass(), tableInfo, entity)) {
+                return sqlSession.insert(tableInfo.getSqlStatement(SqlMethod.INSERT_ONE.getMethod()), entity);
+            }
             Object obj=this.selectByMultiId(entity);
             if (Objects.isNull(obj)) {
                 return sqlSession.insert(tableInfo.getSqlStatement(SqlMethod.INSERT_ONE.getMethod()), entity);

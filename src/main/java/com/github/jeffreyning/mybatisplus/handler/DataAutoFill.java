@@ -1,12 +1,16 @@
 package com.github.jeffreyning.mybatisplus.handler;
 
+import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
 
 import com.baomidou.mybatisplus.core.metadata.TableFieldInfo;
 import com.baomidou.mybatisplus.core.metadata.TableInfo;
+import com.github.jeffreyning.mybatisplus.util.FieldUtil;
 import com.github.jeffreyning.mybatisplus.util.PlusACUtils;
 import com.github.jeffreyning.mybatisplus.util.ReadValueUtil;
 import org.apache.ibatis.reflection.MetaObject;
@@ -27,16 +31,38 @@ import com.github.jeffreyning.mybatisplus.anno.UpdateFill;
 @Component
 public class DataAutoFill implements MetaObjectHandler {
     private static final Logger logger = LoggerFactory.getLogger(DataAutoFill.class);
+    private static final ConcurrentHashMap<Class<?>, List<Field>> INSERT_FILL_FIELDS = new ConcurrentHashMap<Class<?>, List<Field>>();
+    private static final ConcurrentHashMap<Class<?>, List<Field>> UPDATE_FILL_FIELDS = new ConcurrentHashMap<Class<?>, List<Field>>();
+
+    private static <A extends Annotation> List<Field> getFillFields(Class<?> clazz, Class<A> annotationType,
+            ConcurrentHashMap<Class<?>, List<Field>> cache) {
+        List<Field> fields = cache.get(clazz);
+        if (fields == null) {
+            List<Field> resolved = new ArrayList<Field>();
+            for (Field field : FieldUtil.getDeclaredAndParentFields(clazz)) {
+                if (field.getAnnotation(annotationType) != null) {
+                    resolved.add(field);
+                }
+            }
+            List<Field> existing = cache.putIfAbsent(clazz, resolved);
+            fields = existing != null ? existing : resolved;
+        }
+        return fields;
+    }
+
     @Override
     public void insertFill(MetaObject metaObject) {
         Object classObj = metaObject.getOriginalObject();
-        Field[] declaredFields = classObj.getClass().getDeclaredFields();
+        List<Field> declaredFields = getFillFields(classObj.getClass(), InsertFill.class, INSERT_FILL_FIELDS);
         if (declaredFields != null) {
             for (Field field : declaredFields) {
 
                 InsertFill insertFill = field.getAnnotation(InsertFill.class);
                 if (insertFill != null) {
                     String fieldName = field.getName();
+                    if (!metaObject.hasGetter(fieldName) || !metaObject.hasSetter(fieldName)) {
+                        continue;
+                    }
                     String sql = insertFill.value();
                     if (sql != null && !"".equals(sql)) {
                         SqlSessionTemplate sqlSessionTemplate=PlusACUtils.getBean(SqlSessionTemplate.class);
@@ -73,12 +99,15 @@ public class DataAutoFill implements MetaObjectHandler {
     @Override
     public void updateFill(MetaObject metaObject) {
         Object classObj = metaObject.getOriginalObject();
-        Field[] declaredFields = classObj.getClass().getDeclaredFields();
+        List<Field> declaredFields = getFillFields(classObj.getClass(), UpdateFill.class, UPDATE_FILL_FIELDS);
         if (declaredFields != null) {
             for (Field field : declaredFields) {
                 UpdateFill updateFill = field.getAnnotation(UpdateFill.class);
                 if (updateFill != null) {
                     String fieldName = field.getName();
+                    if (!metaObject.hasGetter(fieldName) || !metaObject.hasSetter(fieldName)) {
+                        continue;
+                    }
                     String sql = updateFill.value();
                     if (sql != null && !"".equals(sql)) {
                         SqlSessionTemplate sqlSessionTemplate=PlusACUtils.getBean(SqlSessionTemplate.class);

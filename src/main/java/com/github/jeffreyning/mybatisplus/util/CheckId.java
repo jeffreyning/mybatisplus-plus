@@ -31,7 +31,7 @@ public class CheckId {
     public static boolean appendIdColum(Class<?> modelClass, TableInfo tableInfo, Map idMap){
         String keycol=tableInfo.getKeyColumn();
         String keypro=tableInfo.getKeyProperty();
-        if(StringUtils.checkValNull(keypro)){
+        if(keypro==null){
             return false;
         }
         Field idField=getIdField(modelClass, keypro);
@@ -82,6 +82,19 @@ public class CheckId {
         }
         Map<String, String> idMap=getMultiIdMap(modelClass, tableInfo);
         for(String attrName: idMap.keySet()){
+            if(getIdValue(modelClass, attrName, entity)==null){
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean hasMissingId(Class<?> modelClass, TableInfo tableInfo, Object entity){
+        if(entity==null){
+            return true;
+        }
+        Map<String, String> idMap=getMultiIdMap(modelClass, tableInfo);
+        for(String attrName: idMap.keySet()){
             if(StringUtils.checkValNull(getIdValue(modelClass, attrName, entity))){
                 return true;
             }
@@ -95,7 +108,7 @@ public class CheckId {
         }
         Map<String, String> idMap=getMultiIdMap(modelClass, tableInfo);
         for(String attrName: idMap.keySet()){
-            if(StringUtils.checkValNull(getIdValue(modelClass, attrName, entity))){
+            if(getIdValue(modelClass, attrName, entity)==null){
                 throw new IllegalArgumentException("multi id field "+attrName+" of "+modelClass.getName()+" must not be null");
             }
         }

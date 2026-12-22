@@ -45,7 +45,10 @@ public class ColNameUtil {
         Field field= null;
         try {
             cls=Class.forName(className);
-            field = cls.getDeclaredField(attrName);
+            field = FieldUtil.getField(cls, attrName);
+            if (field == null) {
+                throw new NoSuchFieldException(attrName);
+            }
         } catch (Exception e) {
             throw new RuntimeException("getColName error", e);
         }

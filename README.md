@@ -9,14 +9,14 @@ mybatisplus-plus对mybatisplus的一些功能补充
 
 ---
 
-**MyBatis-Plus 兼容范围（mpp 1.9.0）**
+**MyBatis-Plus 兼容范围（mpp 1.9.1）**
 
 - 支持的 MyBatis-Plus 范围：**3.5.17 ～ 3.5.19**（已实测 3.5.19）<br>
 - 不兼容 MyBatis-Plus **3.5.16 及以下**版本（1.8.x 的 IService/ServiceImpl 使用 `com.baomidou.mybatisplus.spring` 包）<br>
 - Spring Boot 2：搭配 `com.baomidou:mybatis-plus-boot-starter:3.5.19`（JDK 8+）<br>
 - Spring Boot 3：搭配 `com.baomidou:mybatis-plus-spring-boot3-starter:3.5.19`（JDK 17+）<br>
 - Spring Boot 4：搭配 `com.baomidou:mybatis-plus-spring-boot4-starter:3.5.19`（JDK 17+）<br>
-- mpp 1.9.0 不依赖 `javax.annotation`/`jakarta.annotation`，同一个 jar 可用于 Spring Boot 2/3/4<br>
+- mpp 1.9.1 不依赖 `javax.annotation`/`jakarta.annotation`，同一个 jar 可用于 Spring Boot 2/3/4<br>
 
 **根据多个字段联合主键增删改查**
 原生mybatisplus只支持一个主键，mpp支持多个字段联合主键（复合主键）增删改查，mapper需要继承MppBaseMapper<br>
@@ -34,7 +34,8 @@ page参数size设置为-1可实现不分页取全量数据，同时设置OrderIt
 mybatisplus-plus使用@InsertFill注解触发插入时，执行注解中自定义的sql填充实体类字段<br>
 mybatisplus-plus使用@UpdateFill注解触发更新时，执行注解中自定义的sql填充实体类字段<br>
 还可以自动填充主键字段,解决原生mybatisplus不支持多个主键的问题<br>
-使用ColNameUtil.pn静态方法，获取实体类中读取方法对应的列名称<br>
+支持多级父类继承字段，@InsertFill/@UpdateFill会沿继承链扫描（静态、transient字段忽略，父子类同名字段以子类为准，子类声明static/transient同名字段可屏蔽父类字段）<br>
+使用ColNameUtil.pn静态方法，获取实体类中读取方法对应的列名称（支持父类继承字段）<br>
 <br>
 在xml中编写resultmap是件头痛的事，特别是表连接时返回的对象是多样的，如果不按照map返回，分别建resultmap工作量会翻倍。<br>
 使用@AutoMap注解entity实体类，就可以在应用启动时解析使用@TableField注解的字段，自动生成scan.mybatis-plus_xxxx为id的resultMap<br>
@@ -65,7 +66,7 @@ mpp的lambda方式(1.7.0中使用@com.MPP@col)<br>
     <dependency>
         <groupId>com.github.jeffreyning</groupId>
         <artifactId>mybatisplus-plus</artifactId>
-        <version>1.9.0</version>
+        <version>1.9.1</version>
     </dependency>
 ````
 
@@ -145,6 +146,9 @@ public class JoinEntity extends TestEntity{
 mpp:
   entityBasePath: com.github.jeffreyning.mybatisplus.demo.entity
 ````
+**联合主键判空规则**
+selectByMultiId/updateByMultiId/deleteByMultiId/updateBatchByMultiId只判断主键是否为null，空字符串("")按普通主键值处理（空格字符串同样按有值处理），主键为null时抛异常<br>
+saveOrUpdateByMultiId/saveOrUpdateBatchByMultiId判定与原生mybatisplus的StringUtils.checkValNull一致，主键为null或空字符串时视为缺失，跳过存在性查询直接走insert，允许@InsertFill、@KeySequence、ASSIGN_ID等自动填充/生成主键
 **配置文件中加入ognl执行java静态方法的类加载默认路径，多个路径用逗号分隔(1.7.0此配置已经删除)**
 ````
 mpp:
@@ -427,7 +431,9 @@ mybatisplus本身有分页常见，如果一定要使用pagehelper插件的话�
 
 **版本说明**
 
-mybatisplus-plus1.9.0兼容mybatisplus3.5.17~3.5.19，支持Spring Boot 2/3/4（不依赖javax/jakarta注解）<br/>
+mybatisplus-plus1.9.1兼容mybatisplus3.5.17~3.5.19，支持Spring Boot 2/3/4（不依赖javax/jakarta注解）<br/>
+mybatisplus-plus1.9.1联合主键查询/更新/删除只判断null，空字符串按普通主键值处理；saveOrUpdate类方法按原生mybatisplus checkValNull判空（null和空串都视为缺失走insert）<br/>
+mybatisplus-plus1.9.1自动填充、列名字典及ColNameUtil支持多级父类继承字段（静态/transient字段忽略，父子类同名字段子类优先，子类static/transient同名字段屏蔽父类字段）<br/>
 mybatisplus-plus1.8.0适配mybatisplus3.5.17/3.5.18(IService/ServiceImpl迁移到com.baomidou.mybatisplus.spring包)<br/>
 mybatisplus-plus1.8.0加强主键null值检查，多主键检索/更新/删除/saveOrUpdate(含批量)主键为null或空串时直接抛异常<br/>
 mybatisplus-plus1.7.5兼容mybatisplus3.5.5+<br/>
@@ -449,7 +455,7 @@ mybatisplus-plus1.7.3与mybatisplus3.5.1+兼容（已经测试到mybatisplus3.5.
 mybatisplus-plus1.7.5与mybatisplus3.5.5+兼容（已经测试到mybatisplus3.5.7 20240716）<br/>
 mybatisplus-plus1.8.0与mybatisplus3.5.17/3.5.18兼容，不兼容3.5.16及以下版本<br/>
 mybatisplus-plus1.8.0对应mybatisplus3.5.17+<br/>
-mybatisplus-plus1.9.0与mybatisplus3.5.17/3.5.18/3.5.19兼容（不兼容3.5.16及以下版本），支持Spring Boot 2/3/4<br/>
+mybatisplus-plus1.9.1与mybatisplus3.5.17/3.5.18/3.5.19兼容（不兼容3.5.16及以下版本），支持Spring Boot 2/3/4<br/>
 
 **demo下载**
 欢迎添加mpp技术交流qq群 **1028241274** 从群文件中下载各版本demo

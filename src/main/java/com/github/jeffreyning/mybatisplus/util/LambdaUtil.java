@@ -31,8 +31,7 @@ public class LambdaUtil {
         field.set(cls, value);
     }*/
     public static void createColDict(Class cls){
-        Field[] fields=cls.getDeclaredFields();
-        for (Field field:fields){
+        for (Field field:FieldUtil.getDeclaredAndParentFields(cls)){
             TableId annoId=field.getAnnotation(TableId.class);
             if(annoId!=null){
                 String colName=annoId.value();
